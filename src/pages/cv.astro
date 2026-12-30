@@ -1,0 +1,84 @@
+---
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { profile } from '@/site-config'
+import { courses, getProjects, selfStudy } from '../data'
+
+const projects = (await getProjects()).filter(({ data }) => data.selected)
+const meta = {
+  title: 'Curriculum Vitae',
+  description: `${profile.name} · ${profile.major} at ${profile.university}. Education, project experience, and technical skills.`
+}
+---
+
+<PageLayout {meta}>
+  <div class="page">
+    <div class="actions">
+      <span>Curriculum Vitae</span>
+      <button type="button" id="print-cv">Print / Save PDF</button>
+    </div>
+    <h1>{profile.name}</h1>
+    <div class="links">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a href={profile.github}>{profile.github.replace('https://', '')}</a>
+      <a href="/">{Astro.site?.host}</a>
+    </div>
+
+    <section>
+      <h2>Education</h2>
+      <h3><a href={profile.universityUrl}>{profile.university}</a></h3>
+      <p>{profile.major} student · Shanghai, China</p>
+      <p><a class="text-link" href="/coursework/">Coursework</a> · {courses.map((c) => c.title).join(', ')}</p>
+    </section>
+
+    <section>
+      <h2>Selected Projects</h2>
+      {projects.map(({ id, data }) => (
+        <div class="entry">
+          <h3><a href={`/projects/${id}/`}>{data.title}</a>
+            <small>{[data.course, ...data.tools].filter(Boolean).join(' · ')}</small>
+          </h3>
+          <p>{data.contribution ?? data.description}</p>
+        </div>
+      ))}
+    </section>
+    <section>
+      <h2>Independent Study</h2>
+      {selfStudy.map(({ code, title, topics }) => (
+        <div class="entry">
+          <h3><a href={`/coursework/#${code}`}>{code} · {title}</a></h3>
+          <p>{topics}</p>
+        </div>
+      ))}
+    </section>
+  </div>
+</PageLayout>
+
+<script>
+  document.getElementById('print-cv')?.addEventListener('click', () => window.print())
+</script>
+
+<style>
+  .actions, .links, h3 { display: flex; flex-wrap: wrap; gap: .55rem 1.4rem; align-items: baseline; }
+  .actions, h3 { justify-content: space-between; }
+  .actions { margin-bottom: 1rem; align-items: center; color: var(--text); }
+  .actions span { font-size: .84rem; letter-spacing: .12em; font-weight: 600; text-transform: uppercase; }
+  button { padding: .45rem .85rem; border: var(--rule); border-radius: .5rem; font-size: .94rem; }
+  .links { margin-top: .75rem; color: var(--accent); }
+  section { margin-top: 2.3rem; }
+  h2 { font-size: 1.75rem; border-bottom: var(--rule); padding-bottom: .55rem; margin-bottom: 1.25rem; }
+  h3 { font-size: 1.1rem; font-weight: 620; }
+  small, p { color: var(--text); }
+  small { font-size: .94rem; font-weight: 500; letter-spacing: 0; }
+  p { margin-top: .35rem; }
+  .entry + .entry { margin-top: 1.25rem; }
+  @media print {
+    .actions { display: none; }
+    .page { font-size: 10.5pt; }
+    h1 { font-size: 25pt; }
+    h2 { font-size: 16pt; margin-bottom: .8rem; }
+    h3 { font-size: 11.5pt; }
+    section { margin-top: 1.5rem; }
+    .entry + .entry { margin-top: .8rem; }
+    .links { gap: 1rem; }
+  }
+</style>

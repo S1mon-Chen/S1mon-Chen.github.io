@@ -1,0 +1,29 @@
+---
+import Arrow from '@/components/Arrow.astro'
+
+interface Props {
+  title: string
+  href: string
+  link: string
+}
+const { title, href, link } = Astro.props
+---
+
+<section>
+  <div class="heading">
+    <h2>{title}</h2>
+    <a href={href} class="inline-link">{link}<Arrow /></a>
+  </div>
+  <slot />
+</section>
+
+<style>
+  section { margin-top: clamp(2.8rem, 5vw, 4rem); }
+  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .inline-link { flex-shrink: 0; }
+  @media (max-width: 480px) {
+    h2 { font-size: 1.5rem; }
+    .inline-link { font-size: .84rem; }
+    .heading { gap: .25rem; margin-bottom: 1rem; }
+  }
+</style>

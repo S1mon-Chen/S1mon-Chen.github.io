@@ -1,0 +1,34 @@
+---
+import { getImage } from 'astro:assets'
+import type { SiteMeta } from 'astro-pure/types'
+import config from 'virtual:config'
+import campus from '@/assets/campus.png'
+
+type Props = SiteMeta
+const { description = config.description, title } = Astro.props
+const siteTitle = title === config.title ? title : `${title} ${config.titleDelimiter} ${config.title}`
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const preview = await getImage({ src: campus, format: 'jpeg', width: 1200, height: 630 })
+const socialImageURL = new URL(preview.src, Astro.site)
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{siteTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={config.author} />
+<meta name="generator" content={Astro.generator} />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type={config.favicon.type} href={config.favicon.href} />
+<link rel="canonical" href={canonicalURL} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={siteTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:site_name" content={config.title} />
+<meta property="og:locale" content={config.locale.attrs} />
+<meta property="og:image" content={socialImageURL} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />

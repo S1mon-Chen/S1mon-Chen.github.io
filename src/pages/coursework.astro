@@ -1,0 +1,35 @@
+---
+import CourseList from '@/components/CourseList.astro'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { profile } from '@/site-config'
+import { courses, selfStudy } from '../data'
+
+const meta = {
+  title: 'Coursework',
+  description: 'My course notes, programming assignments, and independent study materials.'
+}
+---
+
+<PageLayout {meta}>
+  <div class="page" data-pagefind-body>
+    <header class="page-heading">
+      <h1>{meta.title}</h1>
+      <p>{meta.description}</p>
+    </header>
+    <section>
+      <h2 id="sjtu">{profile.university}</h2>
+      <p>{profile.major} · Fall 2026</p>
+      <CourseList items={courses} />
+    </section>
+    <section>
+      <h2 id="independent-study">Independent Study</h2>
+      <p>My solutions to exercises from publicly available courses.</p>
+      <CourseList items={selfStudy} />
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  section + section { margin-top: 3rem; }
+  section p { color: var(--text); margin: .55rem 0 1.25rem; }
+</style>

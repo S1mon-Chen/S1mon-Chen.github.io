@@ -1,0 +1,29 @@
+/* Astro Pure theme tokens */
+:root {
+  --primary: 213 66% 42%;
+  --foreground: 216 38% 15%;
+  --muted-foreground: 215 18% 33%;
+  --background: 0 0% 100%;
+  --muted: 212 35% 96%;
+  --card: 210 35% 98%;
+  --border: 215 26% 89%;
+  --input: 215 26% 84%;
+  --ring: var(--primary);
+  --radius: .5rem;
+  --display: 'Source Serif 4 Variable', Georgia, serif;
+  --accent: hsl(var(--primary));
+  --text: hsl(var(--muted-foreground));
+  --rule: 1px solid hsl(var(--border));
+  color-scheme: light;
+}
+.dark {
+  --primary: 209 100% 77%;
+  --foreground: 211 46% 93%;
+  --muted-foreground: 213 23% 74%;
+  --background: 218 31% 10%;
+  --muted: 216 25% 18%;
+  --card: 216 28% 14%;
+  --border: 217 21% 25%;
+  --input: 217 21% 33%;
+  color-scheme: dark;
+}

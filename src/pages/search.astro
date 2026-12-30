@@ -1,0 +1,104 @@
+---
+import { Icon } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Arrow from '@/components/Arrow.astro'
+import { courses, selfStudy, getProjects } from '../data'
+
+const meta = { title: 'Search', description: 'Search my projects and coursework.' }
+const projects = await getProjects()
+const entries = [
+  ...projects.map(({ data, id, body }) => ({
+    url: `/projects/${id}/`,
+    title: data.title,
+    description: data.description,
+    keywords: [data.course, ...data.tools, import.meta.env.DEV ? body : ''].join(' ')
+  })),
+  ...[...courses, ...selfStudy].map(({ code, title, topics }) => ({
+    url: `/coursework/#${code}`,
+    title: `${code} · ${title}`,
+    description: topics,
+    keywords: 'Coursework'
+  }))
+]
+---
+
+<PageLayout {meta}>
+  <div class="page">
+    <h1>Search</h1>
+    <label>
+      <Icon name="search" />
+      <input type="search" name="q" autocomplete="off" placeholder="Search projects and coursework" aria-label="Search projects and coursework" />
+    </label>
+    <p role="status" id="status">Projects and coursework</p>
+    <ul id="results">
+      {entries.map(({ url, title, description, keywords }) => (
+        <li data-keywords={keywords}>
+          <a href={url}>
+            <div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+            <Arrow />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('input[name="q"]')!
+  const status = document.getElementById('status')!
+  const items = Array.from(document.querySelectorAll<HTMLElement>('#results li')).map((element) => ({
+    element,
+    url: element.querySelector('a')!.getAttribute('href')!,
+    text: [element.textContent, element.dataset.keywords].join(' ').toLowerCase()
+  }))
+
+  // Pure writes its full-text index at build time. In development the Markdown is available above.
+  const modulePath = '/pagefind/pagefind.js'
+  const index = import.meta.env.PROD ? import(/* @vite-ignore */ modulePath).catch(() => null) : null
+  async function search() {
+    const query = input.value.trim().toLowerCase()
+    const matches = new Set<string>()
+    if (query && index) {
+      const pagefind = await index
+      try {
+        const response = await pagefind?.search(query)
+        if (response) {
+          const pages = await Promise.all(response.results.map((result: { data: () => Promise<{url:string}> }) => result.data()))
+          for (const { url } of pages) matches.add(url)
+        }
+      } catch {
+        // Keep metadata searches available if the browser cannot load a Pagefind fragment.
+      }
+      if (query !== input.value.trim().toLowerCase()) return
+    }
+    const words = query.split(/\s+/)
+    let count = 0
+    for (const item of items) {
+      const show = matches.has(item.url) || words.every(word => item.text.includes(word))
+      item.element.hidden = !show
+      if (show) count++
+    }
+    status.textContent = !query ? 'Projects and coursework' :
+      count ? `${count} result${count === 1 ? '' : 's'}` : 'No results. Try another keyword or course code.'
+  }
+  input.addEventListener('input', search)
+  window.addEventListener('pageshow', search)
+</script>
+
+<style>
+  .page { max-width: 44rem; }
+  label { display: flex; align-items: center; gap: .75rem; margin: 2rem 0; padding: .85rem 1rem; border: var(--rule); border-radius: .75rem; color: var(--text); }
+  label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px hsl(var(--primary) / .13); }
+  input { width: 100%; min-width: 0; font-size: 1.05rem; background: transparent; color: inherit; }
+  input:focus-visible { outline: none; }
+  input::placeholder { color: var(--text); }
+  #status { margin-bottom: 1rem; color: var(--text); }
+  li { border-top: var(--rule); }
+  a { display: flex; justify-content: space-between; align-items: center; padding-block: 1.15rem; gap: .75rem; }
+  a :global(svg) { flex-shrink: 0; }
+  h3 { font-size: 1.12rem; }
+  a p { color: var(--text); margin-top: .25rem; }
+</style>

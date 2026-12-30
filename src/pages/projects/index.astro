@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets'
+import { Icon } from 'astro-pure/user'
+import Arrow from '@/components/Arrow.astro'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { getProjects } from '../../data'
+
+const projects = await getProjects()
+const meta = {
+  title: 'Projects',
+  description: 'Course projects and independent exercises in computer vision, distributed systems, and programming.'
+}
+---
+
+<PageLayout {meta}>
+  <div class="page">
+    <header class="page-heading">
+      <h1>{meta.title}</h1>
+      <p>{meta.description}</p>
+    </header>
+    <ul>
+      {projects.map(({ id, data }) => (
+        <li>
+          <a class="project" href={`/projects/${id}/`} data-astro-prefetch>
+            <div class="image">
+              {data.cover ? <Image src={data.cover} alt="" width={480} class="project-art" /> : <Icon name="package" />}
+            </div>
+            <div>
+              <h3>{data.title}</h3>
+              <p>{data.description}</p>
+              <small>{[data.course, ...data.tools].filter(Boolean).join(' · ')}</small>
+            </div>
+            <Arrow />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageLayout>
+
+<style>
+  li { border-top: var(--rule); }
+  li:last-child { border-bottom: var(--rule); }
+  .project { display: grid; grid-template-columns: 24% 1fr auto; gap: 2rem; align-items: center; padding: 1.6rem 0; }
+  .image { display: grid; place-items: center; color: var(--accent); font-size: 2rem; }
+  .project p { color: var(--text); margin: .35rem 0; }
+  .project small { color: var(--accent); font-weight: 550; font-size: .9rem; }
+  @media (max-width: 620px) {
+    .project { grid-template-columns: 1fr auto; gap: 1rem; }
+    .image { display: none; }
+  }
+</style>

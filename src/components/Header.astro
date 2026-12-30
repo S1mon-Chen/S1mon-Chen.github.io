@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets'
+import { Icon } from 'astro-pure/user'
+import config from 'virtual:config'
+import signature from '@/assets/signature.png'
+
+const active = (href: string) =>
+  href === '/' ? Astro.url.pathname === href : Astro.url.pathname.startsWith(href)
+---
+
+<header>
+  <a href="/" class="brand" aria-label={`${config.author} home`}>
+    <Image src={signature} alt={config.logo.alt} width={280} loading="eager" />
+  </a>
+  <nav aria-label="Main" id="main-nav">
+    {config.header.menu.map(({ title, link }) => (
+      <a href={link} aria-current={active(link) ? 'page' : undefined} data-astro-prefetch>{title}</a>
+    ))}
+  </nav>
+  <div class="tools">
+    <a href="/search/" aria-label="Search" title="Search" aria-current={active('/search/') ? 'page' : undefined}>
+      <Icon name="search" />
+    </a>
+    <button type="button" id="color-scheme" aria-label="Dark mode" title="Toggle dark mode">
+      <Icon name="moon" class="show-light" />
+      <Icon name="sun" class="show-dark" />
+    </button>
+    <button type="button" id="menu" aria-label="Menu" aria-controls="main-nav" aria-expanded="false">
+      <Icon name="menu" />
+    </button>
+  </div>
+</header>
+
+<script>
+  import { setTheme } from 'astro-pure/utils'
+
+  const themeButton = document.querySelector<HTMLButtonElement>('#color-scheme')!
+  const dark = () => document.documentElement.classList.contains('dark')
+  const syncButton = () => themeButton.setAttribute('aria-pressed', String(dark()))
+  syncButton()
+  themeButton.addEventListener('click', () => {
+    setTheme(dark() ? 'light' : 'dark', true)
+    syncButton()
+  })
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const preference = localStorage.getItem('theme')
+    if (preference === 'dark' || preference === 'light') setTheme(preference)
+    syncButton()
+  })
+
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!
+  const nav = document.querySelector<HTMLElement>('#main-nav')!
+  function openMenu(open: boolean) {
+    menu.setAttribute('aria-expanded', String(open))
+    nav.classList.toggle('open', open)
+  }
+  menu.addEventListener('click', (event) => {
+    const opening = !nav.classList.contains('open')
+    openMenu(opening)
+    if (opening && event.detail === 0) nav.querySelector('a')?.focus()
+  })
+  nav.addEventListener('focusout', (event) => {
+    if (!nav.contains(event.relatedTarget as Node)) openMenu(false)
+  })
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target as Node)) openMenu(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      openMenu(false)
+      menu.focus()
+    }
+  })
+</script>
+
+<style>
+  header, nav, .tools, .tools a, button { display: flex; align-items: center; }
+  header { position: relative; z-index: 2; height: 5.5rem; background: hsl(var(--background)); }
+  .brand {
+    width: 6.6rem;
+    height: 3rem;
+    margin-right: auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    mix-blend-mode: multiply;
+  }
+  .brand img { flex-shrink: 0; width: 125%; max-width: none; transform: translate(-11%, 3%); }
+  :global(.dark) .brand { mix-blend-mode: screen; filter: invert(1); }
+  nav { gap: clamp(1.25rem, 2.5vw, 2.25rem); }
+  nav a {
+    position: relative;
+    font-size: 1rem;
+    font-weight: 520;
+    padding: .4rem 0;
+  }
+  a[aria-current] { color: var(--accent); }
+  nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background-color: currentColor;
+    border-radius: 1rem;
+  }
+  .tools { margin-left: 1.75rem; gap: .4rem; margin-right: -.5rem; }
+  .tools::before { height: 1.15rem; content: ''; border-left: var(--rule); margin-right: .65rem; }
+  .tools a, .tools button {
+    width: 2.4rem;
+    height: 2.5rem;
+    justify-content: center;
+  }
+  .tools :global(svg) { width: 1.36rem; height: 1.36rem; }
+  #menu, :global(.show-dark), :global(.dark .show-light) { display: none; }
+  :global(.dark .show-dark) { display: block; }
+  @media (max-width: 670px) {
+    header { height: 4.5rem; }
+    .brand { width: 5.75rem; }
+    .tools::before { display: none; }
+    #menu { display: flex; }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      padding: .65rem;
+      border-radius: .85rem;
+      background: hsl(var(--background));
+      border: var(--rule);
+      box-shadow: 0 .75rem 1.5rem #0e2c5014;
+    }
+    nav.open { display: block; }
+    nav a { display: block; padding: .65rem .875rem; border-radius: .5rem; }
+    nav a[aria-current]::after { display: none; }
+    nav a[aria-current], nav a:hover { background: hsl(var(--muted)); }
+  }
+</style>

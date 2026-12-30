@@ -1,0 +1,9 @@
+---
+interface Props {
+  direction?: 'right' | 'up-right' | 'left'
+}
+const { direction = 'right' } = Astro.props
+---
+<svg aria-hidden="true" width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path transform={`rotate(${direction === 'up-right' ? -45 : direction === 'left' ? 180 : 0} 12 12)`} d="M3.5 12h17m-7-7 7 7-7 7" />
+</svg>

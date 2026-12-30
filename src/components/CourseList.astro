@@ -1,0 +1,44 @@
+---
+import Arrow from '@/components/Arrow.astro'
+import { profile } from '@/site-config'
+import type { courses } from '../data'
+
+interface Props { items: typeof courses }
+const { items } = Astro.props
+---
+
+<ul>
+  {items.map(({ code, repo, title, topics }) => (
+    <li id={code}>
+      <a href={`${profile.github}/${repo}`} target="_blank" rel="noopener noreferrer">
+        <span class="code">{code}</span>
+        <div>
+          <h3>{title}</h3>
+          <p>{topics}</p>
+        </div>
+        <span class="destination">GitHub <Arrow direction="up-right" /></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li { border-bottom: var(--rule); }
+  li:first-child { border-top: var(--rule); }
+  li:target { background: hsl(var(--primary) / .07); box-shadow: 0 0 0 .5rem hsl(var(--primary) / .07); }
+  a {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+  }
+  .code { font-weight: 600; font-size: .92rem; color: var(--accent); }
+  .destination { display: flex; gap: .25rem; align-items: center; font-size: .9rem; }
+  h3 { font-size: 1.1rem; font-weight: 600; }
+  p { margin-top: .2rem; font-size: .94rem; color: var(--text); }
+  @media (max-width: 620px) {
+    a { grid-template-columns: 1fr auto; gap: .5rem; }
+    a div { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

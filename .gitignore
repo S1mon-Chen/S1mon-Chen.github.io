@@ -1,0 +1,12 @@
+# Astro and npm
+dist/
+.astro/
+node_modules/
+*.log
+
+# Local settings
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/

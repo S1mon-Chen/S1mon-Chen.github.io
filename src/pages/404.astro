@@ -1,0 +1,12 @@
+---
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+---
+
+<PageLayout meta={{ title: 'Page not found' }}>
+  <div class="page text-center">
+    <h1>Page not found</h1>
+    <p class="mt-4 text-muted-foreground">This address may have changed.</p>
+    <Button title="Back to home" href="/" variant="back" class="mt-6" />
+  </div>
+</PageLayout>

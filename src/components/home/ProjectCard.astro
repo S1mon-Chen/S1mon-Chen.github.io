@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+import Arrow from '@/components/Arrow.astro'
+
+interface Props { project: CollectionEntry<'projects'> }
+const { id, data: { title, description, tools, cover, tint } } = Astro.props.project
+---
+
+<a href={`/projects/${id}/`} class="project" data-astro-prefetch>
+  {cover && (
+    <div class:list={['illustration', tint]}>
+      <Image src={cover} widths={[360, 540, 720, 1000]} sizes="(max-width: 760px) 90vw, 350px" alt="" />
+    </div>
+  )}
+  <div class="summary">
+    <h3>{title}<Arrow direction="up-right" /></h3>
+    <p>{description}</p>
+    <ul aria-label="Tools and concepts">
+      {tools.map((tool) => <li>{tool}</li>)}
+    </ul>
+  </div>
+</a>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--rule);
+    border-radius: 1rem;
+    color: inherit;
+    transition: box-shadow .22s ease, border-color .22s ease;
+  }
+  .project:hover {
+    border-color: hsl(var(--primary) / .4);
+    box-shadow: 0 5px 22px hsl(214 47% 36% / .09);
+  }
+  .illustration {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2.45;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .blue { background: #eff6fe; }
+  .green { background: #eff8f4; }
+  .orange { background: #fdf5ea; }
+  .violet { background: #f5f2fd; }
+  .rose { background: #fdf2f4; }
+  .illustration img {
+    width: 100%;
+    mix-blend-mode: multiply;
+    transition: transform .35s ease;
+  }
+  .orange img { width: 84%; }
+  :global(.dark) .illustration { filter: brightness(.84) saturate(.85); }
+  .project:hover img { transform: scale(1.045); }
+  .summary { display: flex; flex-direction: column; padding: 1.15rem 1.3rem 1.3rem; flex: 1; }
+  h3 { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  h3 :global(svg) { color: var(--text); flex: none; width: 1.15rem; }
+  .project:hover h3, .project:hover :global(svg) { color: var(--accent); }
+  p { margin: .55rem 0 1.1rem; font-size: .97rem; color: var(--text); line-height: 1.52; }
+  ul { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+  li { color: var(--text); background: hsl(var(--muted)); border-radius: .4rem; padding: .15rem .55rem; font-size: .79rem; font-weight: 500; }
+  @media (min-width: 761px) and (max-width: 970px) {
+    .summary { padding: 1rem; }
+    h3 { font-size: 1.08rem; }
+    p { font-size: .92rem; }
+    li { padding-inline: .42rem; }
+  }
+</style>
